@@ -1,0 +1,245 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{padding:1.5rem 0;max-width:560px;margin:0 auto;font-family:var(--font-sans);}
+.pet-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1rem;text-align:center;}
+.pet-name{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px;}
+.pet-stage{font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem;letter-spacing:0.03em;}
+.pet-canvas{display:flex;justify-content:center;align-items:center;height:150px;margin-bottom:1rem;}
+.badges-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;}
+.badge-streak{background:#FAEEDA;color:#633806;}
+.badge-mood{background:#EEEDFE;color:#3C3489;}
+.badge-level{background:#E1F5EE;color:#085041;}
+.xp-track{margin-bottom:0.5rem;}
+.xp-bg{background:var(--color-background-secondary);border-radius:999px;height:6px;overflow:hidden;}
+.xp-fill{height:6px;border-radius:999px;background:linear-gradient(90deg,#AFA9EC,#7F77DD);transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+.xp-txt{font-size:11px;color:var(--color-text-secondary);margin-top:4px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:1rem;}
+.scard{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.65rem;text-align:center;}
+.sval{font-size:20px;font-weight:500;color:var(--color-text-primary);}
+.slbl{font-size:10px;color:var(--color-text-secondary);margin-top:1px;text-transform:uppercase;letter-spacing:0.04em;}
+.sec-lbl{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:0.6rem;}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:1rem;}
+.abtn{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:0.8rem 0.4rem;cursor:pointer;transition:background 0.12s,transform 0.1s;font-family:var(--font-sans);display:flex;flex-direction:column;align-items:center;gap:3px;}
+.abtn:hover{background:var(--color-background-secondary);}
+.abtn:active{transform:scale(0.96);}
+.aico{font-size:18px;}
+.albl{font-size:12px;color:var(--color-text-primary);font-weight:500;}
+.axp{font-size:10px;color:var(--color-text-secondary);}
+.log-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.75rem 1rem;max-height:88px;overflow-y:auto;}
+.log-item{font-size:12px;color:var(--color-text-secondary);padding:2px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.log-item:last-child{border-bottom:none;}
+.empty-log{font-size:12px;color:var(--color-text-secondary);font-style:italic;}
+.neglect-warn{background:#FCEBEB;border:0.5px solid #F09595;border-radius:var(--border-radius-md);padding:0.6rem 1rem;font-size:12px;color:#791F1F;margin-bottom:0.75rem;text-align:center;display:none;}
+</style>
+
+<div class="app">
+  <div class="pet-card">
+    <div class="pet-name" id="pName">Boba</div>
+    <div class="pet-stage" id="pStage">Egg — Level 1</div>
+    <div class="pet-canvas">
+      <svg id="petSvg" width="140" height="150" viewBox="0 0 140 150" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="badges-row">
+      <span class="badge badge-level" id="bLevel">Lv 1</span>
+      <span class="badge badge-streak" id="bStreak">🔥 0-day streak</span>
+      <span class="badge badge-mood" id="bMood">😊 content</span>
+    </div>
+    <div class="xp-track">
+      <div class="xp-bg"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      <div class="xp-txt" id="xpTxt">0 / 100 XP to next level</div>
+    </div>
+  </div>
+
+  <div id="neglectWarn" class="neglect-warn">Boba misses you... code something today!</div>
+
+  <div class="stats-row">
+    <div class="scard"><div class="sval" id="sCommits">0</div><div class="slbl">Commits</div></div>
+    <div class="scard"><div class="sval" id="sProblems">0</div><div class="slbl">Problems</div></div>
+    <div class="scard"><div class="sval" id="sHours">0h</div><div class="slbl">Hours coded</div></div>
+  </div>
+
+  <div class="sec-lbl">Log today's activity</div>
+  <div class="actions">
+    <button class="abtn" onclick="act('commit')"><span class="aico">📦</span><span class="albl">Commit</span><span class="axp">+15 XP</span></button>
+    <button class="abtn" onclick="act('problem')"><span class="aico">🧩</span><span class="albl">Problem solved</span><span class="axp">+20 XP</span></button>
+    <button class="abtn" onclick="act('hour')"><span class="aico">⏱</span><span class="albl">1 hour coded</span><span class="axp">+10 XP</span></button>
+    <button class="abtn" onclick="act('pr')"><span class="aico">🔀</span><span class="albl">Pull request</span><span class="axp">+25 XP</span></button>
+    <button class="abtn" onclick="act('review')"><span class="aico">👀</span><span class="albl">Code review</span><span class="axp">+15 XP</span></button>
+    <button class="abtn" onclick="act('deploy')"><span class="aico">🚀</span><span class="albl">Deployed!</span><span class="axp">+40 XP</span></button>
+  </div>
+
+  <div class="sec-lbl">Activity log</div>
+  <div class="log-wrap" id="logWrap"><div class="empty-log">No activity yet — start coding!</div></div>
+</div>
+
+<script>
+const STAGES = [
+  {name:"Egg",        levels:[1,2],   desc:"Shh, it's sleeping..."},
+  {name:"Hatchling",  levels:[3,4],   desc:"Freshly cracked!"},
+  {name:"Chibi Blob", levels:[5,6],   desc:"Bouncy and bright"},
+  {name:"Star Coder", levels:[7,9],   desc:"Glowing with potential"},
+  {name:"Kawaii Dev", levels:[10,99], desc:"Maximum softness achieved"},
+];
+
+const ACTS = {
+  commit:  {label:"Made a commit",    xp:15, stat:"commits",  e:"📦"},
+  problem: {label:"Solved a problem", xp:20, stat:"problems", e:"🧩"},
+  hour:    {label:"Coded 1 hour",     xp:10, stat:"hours",    e:"⏱"},
+  pr:      {label:"Opened a PR",      xp:25, stat:null,       e:"🔀"},
+  review:  {label:"Did code review",  xp:15, stat:null,       e:"👀"},
+  deploy:  {label:"Deployed!",        xp:40, stat:null,       e:"🚀"},
+};
+
+const MOODS = ["sad","sleepy","content","happy","ecstatic"];
+const MOOD_EMOJI = ["😢","😴","😊","😄","🤩"];
+
+let S = {xp:0,level:1,commits:0,problems:0,hours:0,streak:0,mood:2,lastDate:null,log:[],missedDays:0};
+
+function xpNeeded(l){return l*100;}
+
+function addXP(n){
+  S.xp+=n;
+  let t=xpNeeded(S.level);
+  while(S.xp>=t){S.xp-=t;S.level++;t=xpNeeded(S.level);pushLog("🎉 Level up! Now level "+S.level);}
+  S.mood=Math.min(4,S.mood+1);
+  S.missedDays=0;
+}
+
+function pushLog(msg){
+  const d=new Date();
+  const ts=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+  S.log.unshift(ts+' — '+msg);
+  if(S.log.length>30)S.log.pop();
+}
+
+function getStage(){
+  for(let s of STAGES)if(S.level>=s.levels[0]&&S.level<=s.levels[1])return s;
+  return STAGES[STAGES.length-1];
+}
+
+function act(type){
+  const a=ACTS[type];
+  addXP(a.xp);
+  if(a.stat==='commits')S.commits++;
+  else if(a.stat==='problems')S.problems++;
+  else if(a.stat==='hours')S.hours++;
+  const today=new Date().toDateString();
+  if(S.lastDate!==today){S.streak++;S.lastDate=today;}
+  pushLog(a.e+' '+a.label+' (+'+a.xp+' XP)');
+  render();
+}
+
+function drawPet(level,mood){
+  const svg=document.getElementById('petSvg');
+  const cx=70,cy=82;
+  const t=Math.min((level-1)/9,1);
+
+  const BODY_COLS=['#E8E4FF','#D4CFFF','#BDB6FF','#A8A0FF','#9289FF'];
+  const CHEEK_COLS=['#FFD6E8','#FFB8D5','#FF9DC4','#FF85B8','#FF6BA8'];
+  const ci=Math.min(Math.floor(level/2),4);
+  const bc=BODY_COLS[ci];
+  const cc=CHEEK_COLS[ci];
+
+  const bw=38+Math.round(t*22);
+  const bh=42+Math.round(t*20);
+
+  let extras='';
+
+  if(level>=3){
+    extras+=`<ellipse cx="${cx-bw*0.55}" cy="${cy-bh*0.3}" rx="7" ry="5" fill="${bc}" opacity="0.7" transform="rotate(-20,${cx-bw*0.55},${cy-bh*0.3})"/>
+    <ellipse cx="${cx+bw*0.55}" cy="${cy-bh*0.3}" rx="7" ry="5" fill="${bc}" opacity="0.7" transform="rotate(20,${cx+bw*0.55},${cy-bh*0.3})"/>`;
+  }
+  if(level>=5){
+    extras+=`<circle cx="${cx-bw*0.45}" cy="${cy-bh*0.65}" r="5" fill="${bc}"/>
+    <circle cx="${cx+bw*0.45}" cy="${cy-bh*0.65}" r="5" fill="${bc}"/>`;
+  }
+  if(level>=7){
+    extras+=`<circle cx="${cx-bw*0.28}" cy="${cy-bh*0.82}" r="4" fill="${bc}" opacity="0.8"/>
+    <circle cx="${cx+bw*0.28}" cy="${cy-bh*0.82}" r="4" fill="${bc}" opacity="0.8"/>`;
+    extras+=`<path d="M${cx-8} ${cy+bh+2} Q${cx-14} ${cy+bh+16} ${cx-4} ${cy+bh+12}" stroke="${bc}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M${cx+8} ${cy+bh+2} Q${cx+14} ${cy+bh+16} ${cx+4} ${cy+bh+12}" stroke="${bc}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+  if(level>=10){
+    for(let i=0;i<5;i++){
+      const a=(i/5)*Math.PI*2-Math.PI/2;
+      const sx=cx+Math.cos(a)*(bw+2),sy=cy+Math.sin(a)*(bh+2);
+      const ex=cx+Math.cos(a)*(bw+14),ey=cy+Math.sin(a)*(bh+14);
+      extras+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#FAC775" stroke-width="3" stroke-linecap="round"/>`;
+    }
+  }
+
+  const eyeY=cy-bh*0.1;
+  const eyeOff=bw*0.32;
+  const eyeR=level>=5?7:5;
+
+  let mouth='';
+  if(mood>=3){
+    mouth=`<path d="M${cx-9} ${cy+bh*0.22} Q${cx} ${cy+bh*0.34} ${cx+9} ${cy+bh*0.22}" stroke="#5F3A5A" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  } else if(mood===2){
+    mouth=`<line x1="${cx-7}" y1="${cy+bh*0.28}" x2="${cx+7}" y2="${cy+bh*0.28}" stroke="#5F3A5A" stroke-width="2" stroke-linecap="round"/>`;
+  } else {
+    mouth=`<path d="M${cx-9} ${cy+bh*0.32} Q${cx} ${cy+bh*0.22} ${cx+9} ${cy+bh*0.32}" stroke="#5F3A5A" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  }
+
+  let sparkles='';
+  if(mood>=4){
+    sparkles=`<text x="${cx-bw-4}" y="${cy-bh*0.5}" font-size="12" opacity="0.8">✦</text>
+    <text x="${cx+bw}" y="${cy-bh*0.6}" font-size="10" opacity="0.7">✦</text>`;
+  }
+
+  const sleepZ=mood===1?`<text x="${cx+bw*0.6}" y="${cy-bh*0.7}" font-size="13" fill="#AFA9EC">z</text><text x="${cx+bw*0.75}" y="${cy-bh*0.9}" font-size="10" fill="#AFA9EC">z</text>`:'';
+
+  svg.innerHTML=`
+    ${extras}
+    <ellipse cx="${cx}" cy="${cy}" rx="${bw}" ry="${bh}" fill="${bc}"/>
+    <ellipse cx="${cx}" cy="${cy+2}" rx="${bw*0.85}" ry="${bh*0.78}" fill="white" opacity="0.18"/>
+    <ellipse cx="${cx-bw*0.55}" cy="${cy+bh*0.25}" rx="9" ry="6" fill="${cc}" opacity="0.7"/>
+    <ellipse cx="${cx+bw*0.55}" cy="${cy+bh*0.25}" rx="9" ry="6" fill="${cc}" opacity="0.7"/>
+    <ellipse cx="${cx-eyeOff}" cy="${eyeY}" rx="${eyeR}" ry="${eyeR+1}" fill="#2C2C2A"/>
+    <ellipse cx="${cx+eyeOff}" cy="${eyeY}" rx="${eyeR}" ry="${eyeR+1}" fill="#2C2C2A"/>
+    <circle cx="${cx-eyeOff+2}" cy="${eyeY-2}" r="${Math.max(2,eyeR*0.38)}" fill="white"/>
+    <circle cx="${cx+eyeOff+2}" cy="${eyeY-2}" r="${Math.max(2,eyeR*0.38)}" fill="white"/>
+    ${mouth}
+    <ellipse cx="${cx}" cy="${cy+bh-6}" rx="${bw*0.55}" ry="6" fill="#2C2C2A" opacity="0.06"/>
+    ${sparkles}
+    ${sleepZ}
+  `;
+}
+
+function render(){
+  const stage=getStage();
+  const need=xpNeeded(S.level);
+  const pct=Math.round((S.xp/need)*100);
+
+  document.getElementById('pStage').textContent=stage.name+' — '+stage.desc;
+  document.getElementById('bLevel').textContent='Lv '+S.level;
+  document.getElementById('bStreak').textContent='🔥 '+S.streak+'-day streak';
+  document.getElementById('bMood').textContent=MOOD_EMOJI[S.mood]+' '+MOODS[S.mood];
+  document.getElementById('xpFill').style.width=pct+'%';
+  document.getElementById('xpTxt').textContent=S.xp+' / '+need+' XP to next level';
+  document.getElementById('sCommits').textContent=S.commits;
+  document.getElementById('sProblems').textContent=S.problems;
+  document.getElementById('sHours').textContent=S.hours+'h';
+
+  const warn=document.getElementById('neglectWarn');
+  warn.style.display=S.missedDays>=2?'block':'none';
+
+  const lw=document.getElementById('logWrap');
+  lw.innerHTML=S.log.length===0?'<div class="empty-log">No activity yet — start coding!</div>':S.log.map(e=>`<div class="log-item">${e}</div>`).join('');
+
+  drawPet(S.level,S.mood);
+}
+
+render();
+
+setInterval(()=>{
+  const today=new Date().toDateString();
+  if(S.lastDate&&S.lastDate!==today){
+    S.mood=Math.max(0,S.mood-1);
+    S.missedDays++;
+    render();
+  }
+},60000);
+</script>
